@@ -1,0 +1,31 @@
+name: Build mod
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Organizar arquivos
+        run: |
+          mkdir -p src/main/java/com/infinitetrades src/main/resources gradle/wrapper gtnhShared
+          mv InfiniteTrades.java VillagerHandler.java src/main/java/com/infinitetrades/
+          mv mcmod.info src/main/resources/
+          mv gradle-wrapper.jar gradle-wrapper.properties gradle/wrapper/
+          mv gradle-daemon-jvm.properties gradle/
+          mv spotless.* gtnhShared/
+          chmod +x gradlew
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        run: ./gradlew assemble --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: infinite-trades-jar
+          path: build/libs/*.jar
